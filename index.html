@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>עדכון זמין 🙈</title>
+<meta property="og:title" content="עדכון זמין: גרסה 2.0">
+<meta property="og:description" content="לוקח 5 שניות. מבטיח.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg1: #fff1ec;
+    --bg2: #ffe0e6;
+    --ink: #3a2230;
+    --soft: #8a6b78;
+    --accent: #ff5a7a;
+    --accent-dark: #e23d5f;
+    --card: #ffffffcc;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Rubik", system-ui, sans-serif;
+    color: var(--ink);
+    background: radial-gradient(circle at 20% 10%, #fff8f3 0%, transparent 50%),
+                linear-gradient(160deg, var(--bg1), var(--bg2));
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(16px);
+    transition: opacity .45s ease, transform .45s ease;
+  }
+  .screen.active { opacity: 1; pointer-events: auto; transform: none; }
+
+  .emoji { font-size: 64px; line-height: 1; margin-bottom: 18px; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-8px) rotate(-4deg); } }
+
+  h1 { font-size: clamp(26px, 7vw, 38px); font-weight: 800; margin: 0 0 12px; line-height: 1.25; }
+  p  { font-size: clamp(16px, 4.4vw, 19px); color: var(--soft); margin: 0 0 6px; line-height: 1.5; max-width: 420px; }
+  .small { font-size: 13px; color: #b39aa5; margin-top: 14px; }
+
+  .btn {
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 700;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 34px;
+    cursor: pointer;
+    transition: transform .2s ease, background .2s ease, font-size .25s ease, padding .25s ease;
+    user-select: none;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 8px 22px -8px var(--accent); }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-ghost { background: #fff; color: var(--ink); box-shadow: 0 6px 18px -10px #0004; }
+
+  .start-btn { margin-top: 22px; }
+  .built {
+    margin-top: 16px;
+    font-size: 15px; font-weight: 700; color: var(--accent-dark);
+    background: #fff; border-radius: 999px; padding: 6px 16px;
+    box-shadow: 0 6px 16px -10px #a0405f66;
+  }
+
+  .line-label {
+    font-size: 13px; font-weight: 700; color: #fff;
+    background: var(--accent); border-radius: 999px; padding: 4px 14px;
+    margin-bottom: 18px;
+  }
+  .speech {
+    position: relative;
+    width: min(340px, 88vw);
+    min-height: 120px;
+    background: #fff;
+    border-radius: 22px;
+    padding: 22px 22px;
+    font-size: clamp(19px, 5.2vw, 23px);
+    font-weight: 700;
+    line-height: 1.5;
+    box-shadow: 0 14px 34px -18px #a0405f66;
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  }
+  .speech::after {
+    content: ""; position: absolute; bottom: -12px; right: 40px;
+    border-width: 14px 12px 0 12px; border-style: solid;
+    border-color: #fff transparent transparent transparent;
+  }
+  .caret { color: var(--accent); font-weight: 400; animation: blink 1s steps(1) infinite; margin-inline-start: 2px; }
+  .caret.done { display: none; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .after-line {
+    margin-top: 30px;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    opacity: 0; pointer-events: none; transform: translateY(8px);
+    transition: opacity .4s, transform .4s;
+  }
+  .after-line.show { opacity: 1; pointer-events: auto; transform: none; }
+  .more {
+    background: none; border: none; font-family: inherit; font-size: 15px;
+    color: var(--soft); text-decoration: underline; cursor: pointer; padding: 6px;
+  }
+  .more:disabled { text-decoration: none; cursor: default; opacity: .7; }
+
+  .patch {
+    margin-top: 20px;
+    width: min(320px, 88vw);
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: 0 10px 28px -16px #a0405f55;
+    text-align: right;
+    overflow: hidden;
+    animation: pop .5s .3s cubic-bezier(.3,1.5,.6,1) both;
+  }
+  .patch-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 16px;
+    font-weight: 700; font-size: 14px;
+    border-bottom: 1px solid #f6dde4;
+  }
+  .patch-head .ver { background: var(--accent); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 12px; }
+  .patch ul { list-style: none; margin: 0; padding: 10px 16px 12px; font-size: 14px; line-height: 1.9; }
+  .patch li b { color: var(--accent-dark); font-weight: 700; }
+
+  .buttons {
+    margin-top: 30px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: center;
+    min-height: 70px;
+  }
+  #no {
+    transition: left .28s cubic-bezier(.3,1.4,.6,1), top .28s cubic-bezier(.3,1.4,.6,1), transform .2s, opacity .3s;
+    white-space: nowrap;
+    z-index: 5;
+  }
+  #no.flying { position: fixed; }
+
+  .bubble {
+    min-height: 26px;
+    margin-top: 18px;
+    font-size: 15px;
+    color: var(--accent-dark);
+    font-weight: 500;
+    transition: opacity .25s;
+  }
+
+  /* Ticket */
+  .ticket {
+    background: #fff;
+    border-radius: 20px;
+    width: min(340px, 90vw);
+    margin-top: 22px;
+    box-shadow: 0 18px 40px -18px #a0405f66;
+    overflow: hidden;
+    text-align: right;
+    animation: pop .5s cubic-bezier(.3,1.5,.6,1);
+  }
+  @keyframes pop { from { transform: scale(.7); opacity: 0; } }
+  .ticket-head {
+    background: var(--accent);
+    color: #fff;
+    padding: 14px 20px;
+    font-weight: 800;
+    font-size: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ticket-body { padding: 16px 20px 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  .field label { display: block; font-size: 11px; color: #b39aa5; letter-spacing: .5px; }
+  .field span { font-weight: 700; font-size: 15px; }
+  .field.wide { grid-column: 1 / -1; }
+  .tear {
+    border-top: 2px dashed #f1d3dc;
+    margin: 12px 0 0;
+    position: relative;
+  }
+  .tear::before, .tear::after {
+    content: ""; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--bg2);
+  }
+  .tear::before { right: -10px; } .tear::after { left: -10px; }
+  .stars {
+    text-align: center; font-size: 30px; letter-spacing: 4px;
+    color: #ffb400; padding: 12px 0 2px;
+  }
+  .teaser {
+    text-align: center; padding: 14px 20px 16px;
+    font-weight: 700; font-size: 16px; color: var(--accent-dark);
+  }
+  .barcode {
+    padding: 12px 20px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: #b39aa5;
+  }
+  .bars { height: 30px; width: 120px;
+    background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px);
+    opacity: .8; border-radius: 2px; }
+
+  .heart {
+    position: fixed; top: -40px; pointer-events: none; z-index: 50;
+    animation: fall linear forwards;
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- Screen 1: the gentle opener -->
+<section class="screen active" id="s-intro">
+  <div class="emoji">🙈</div>
+  <h1 id="hello">היי!</h1>
+  <p>זה הבחור עם משפט הפתיחה שלא הבנת.</p>
+  <p>(בינינו, גם אני לא בטוח שהבנתי אותו.)</p>
+  <div class="patch">
+    <div class="patch-head"><span>עדכון זמין</span><span class="ver">גרסה 2.0</span></div>
+    <ul>
+      <li><b>הוסר:</b> משפט פתיחה מביך</li>
+      <li><b>נוסף:</b> משפט פתיחה חדש ומשופר</li>
+    </ul>
+  </div>
+  <button class="btn btn-primary start-btn" id="start">יאללה, ניסיון שני 🙄</button>
+  <div class="built">כן, בניתי אתר שלם רק כדי לנסות שוב 🙈</div>
+  <div class="small" style="margin-top:6px">לוקח 5 שניות, מבטיח.</div>
+</section>
+
+<!-- Screen 2: the new opening line -->
+<section class="screen" id="s-line">
+  <div class="emoji">🎤</div>
+  <div class="line-label">משפט פתיחה · גרסה 2.0</div>
+  <div class="speech"><span id="line-text"></span><span class="caret">|</span></div>
+  <div class="after-line" id="after-line">
+    <button class="btn btn-primary" id="to-ask">נו? 😏</button>
+    <button class="more" id="more">יש עוד במלאי 🔄</button>
+  </div>
+</section>
+
+<!-- Screen 3: the question -->
+<section class="screen" id="s-ask">
+  <div class="emoji">🤔</div>
+  <h1>נו... יותר טוב מהראשון?</h1>
+  <p>תשובה כנה בבקשה.<br>(אבל לא כנה מדי.)</p>
+  <div class="buttons">
+    <button class="btn btn-primary" id="yes">כן 😊</button>
+    <button class="btn btn-ghost" id="no">לא</button>
+  </div>
+  <div class="bubble" id="bubble"></div>
+</section>
+
+<!-- Screen 3: yes! -->
+<section class="screen" id="s-yes">
+  <div class="emoji">🎉</div>
+  <h1>תודה על המשוב!</h1>
+  <p>הביקורת שלך נשמרה בהצלחה.<br>צוות הפיתוח (אני) כבר חוגג.</p>
+  <div class="ticket">
+    <div class="ticket-head"><span>ביקורת משתמשת</span><span>גרסה 2.0</span></div>
+    <div class="stars">★★★★★</div>
+    <div class="ticket-body">
+      <div class="field"><label>מבקרת</label><span id="t-name">את 😊</span></div>
+      <div class="field"><label>מפתח</label><span id="t-me">קורן</span></div>
+      <div class="field wide"><label>השוואה לגרסה 1.0</label><span>שיפור משמעותי (לא היה קשה)</span></div>
+      <div class="field wide"><label>שעות פיתוח</label><span>יותר ממה שנעים לי להודות</span></div>
+      <div class="field wide"><label>ניסיונות ללחוץ "לא"</label><span id="t-tries">0</span></div>
+    </div>
+    <div class="tear"></div>
+    <div class="teaser">🚧 גרסה 3.0 כבר בפיתוח 👀</div>
+  </div>
+  <div class="built" id="attempts-note" style="margin-top:22px"></div>
+</section>
+
+<script>
+  // ====== CONFIG: edit freely ======
+  const CONFIG = {
+    myName: "קורן",
+    // Her name comes from the link: index.html?n=דנה  (keeps it out of the code)
+    fallbackName: "",
+  };
+
+  // The new opening lines (first one shows first; "יש עוד במלאי" cycles through the rest)
+  const OPENING_LINES = [
+    "שמעתי שהרושם הראשון הוא הכי חשוב. אז בואי נעמיד פנים שזה הראשון.",
+    "יש לך דקה? אני צריך עזרה לנסח משפט פתיחה. זה דחוף, יש פה מישהי חמודה.",
+    "סליחה, יש לך מפה? הלכתי לאיבוד במשפט הפתיחה הקודם שלי.",
+  ];
+
+  // Lines the "No" button says as it runs away (in order)
+  const NO_LINES = [
+    "בטוחה?",
+    "רגע, תקראי שוב את העדכון",
+    "הכפתור הזה ביישן",
+    "אפילו הוא לא מאמין לך",
+    "NVM?",
+    "אוקיי הוא ברח לגמרי",
+    "טוב נו 🙈",
+  ];
+  // Little comments that appear under the buttons
+  const BUBBLES = [
+    "אופס, הוא זז. מוזר.",
+    "לא אני! הכפתור עושה את זה לבד",
+    "לפחות את הכפתור הזה הבנת, נכון?",
+    "הכפתור הוורוד נראה הרבה יותר נוח, לא?",
+    "בואי נודה בזה, הרף לא היה גבוה",
+    "בניתי אתר שלם ואת מנסה ללחוץ 'לא'? 🥲",
+    "ברצינות, אפשר גם פשוט לסגור את הטאב. לא נעלב. (טוב, קצת)",
+  ];
+  // ==================================
+
+  const params = new URLSearchParams(location.search);
+  const herName = (params.get("n") || CONFIG.fallbackName || "").trim().slice(0, 30);
+
+  const $ = (id) => document.getElementById(id);
+  $("hello").textContent = herName ? `היי ${herName}!` : "היי!";
+  if (herName) $("t-name").textContent = herName;
+  $("t-me").textContent = CONFIG.myName;
+
+  function show(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+  }
+
+  // ---- Opening line, typed out ----
+  let lineIdx = 0, typingTimer = null;
+  function typeLine(text) {
+    clearInterval(typingTimer);
+    const chars = Array.from(text);
+    const out = $("line-text"), caret = document.querySelector(".caret");
+    out.textContent = "";
+    caret.classList.remove("done");
+    let i = 0;
+    typingTimer = setInterval(() => {
+      out.textContent += chars[i++];
+      if (i >= chars.length) {
+        clearInterval(typingTimer);
+        caret.classList.add("done");
+        $("after-line").classList.add("show");
+      }
+    }, 45);
+  }
+
+  $("start").addEventListener("click", () => {
+    show("s-line");
+    setTimeout(() => typeLine(OPENING_LINES[0]), 500);
+  });
+
+  $("more").addEventListener("click", () => {
+    lineIdx++;
+    if (lineIdx >= OPENING_LINES.length - 1) {
+      $("more").textContent = "נגמר המלאי. הספק עובד על זה 😅";
+      $("more").disabled = true;
+    }
+    typeLine(OPENING_LINES[lineIdx]);
+  });
+
+  $("to-ask").addEventListener("click", () => show("s-ask"));
+
+  // ---- The runaway No button ----
+  const no = $("no"), yes = $("yes"), bubble = $("bubble");
+  let dodges = 0;
+  let yesScale = 1;
+
+  function overlaps(a, b, pad = 16) {
+    return !(a.right + pad < b.left || a.left - pad > b.right || a.bottom + pad < b.top || a.top - pad > b.bottom);
+  }
+
+  let lastDodge = 0;
+  function runAway(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    // One tap fires several events (touchstart, pointerdown...): count it once
+    const now = Date.now();
+    if (now - lastDodge < 400) return;
+    lastDodge = now;
+    dodges++;
+
+    // Text updates
+    no.textContent = NO_LINES[Math.min(dodges - 1, NO_LINES.length - 1)];
+    bubble.textContent = BUBBLES[Math.min(dodges - 1, BUBBLES.length - 1)];
+
+    // Yes grows a little each time
+    yesScale = Math.min(1 + dodges * 0.12, 1.8);
+    yes.style.transform = `scale(${yesScale})`;
+
+    // No shrinks after a while
+    const noScale = Math.max(1 - Math.max(dodges - 3, 0) * 0.12, 0.55);
+
+    // Pick a new spot that doesn't cover the Yes button or the edges
+    const rect = no.getBoundingClientRect();
+    const w = rect.width, h = rect.height;
+    const margin = 14;
+    // Things the button must not cover: Yes, the question text, the comment line
+    const avoid = [yes, ...document.querySelectorAll("#s-ask h1, #s-ask p, #s-ask .emoji, #bubble")]
+      .map(el => el.getBoundingClientRect());
+    let x, y, tries = 0;
+    do {
+      x = margin + Math.random() * (window.innerWidth - w - margin * 2);
+      y = margin + Math.random() * (window.innerHeight - h - margin * 2);
+      tries++;
+    } while (tries < 60 && (
+      avoid.some(r => overlaps({ left: x, right: x + w, top: y, bottom: y + h }, r, 24)) ||
+      Math.hypot(x - rect.left, y - rect.top) < 120
+    ));
+
+    if (!no.classList.contains("flying")) {
+      // Freeze current spot first so the jump animates
+      no.style.left = rect.left + "px";
+      no.style.top = rect.top + "px";
+      no.classList.add("flying");
+      no.offsetWidth; // reflow
+    }
+    no.style.left = x + "px";
+    no.style.top = y + "px";
+    no.style.transform = `scale(${noScale})`;
+
+    // After enough tries, the No button gives up and becomes another Yes
+    if (dodges >= NO_LINES.length) {
+      no.textContent = "כן, הרבה יותר 😅";
+      no.classList.remove("btn-ghost");
+      no.classList.add("btn-primary");
+      no.removeEventListener("pointerenter", onHover);
+      no.removeEventListener("pointerdown", runAway);
+      no.removeEventListener("touchstart", runAway);
+      no.addEventListener("click", sayYes);
+    }
+  }
+
+  function onHover(e) { if (e.pointerType === "mouse") runAway(e); }
+
+  no.addEventListener("pointerenter", onHover);       // desktop: dodges on hover
+  no.addEventListener("pointerdown", runAway);         // any tap/click attempt
+  no.addEventListener("touchstart", runAway, { passive: false });
+  no.addEventListener("click", (e) => { if (dodges < NO_LINES.length) e.preventDefault(); });
+
+  // ---- Yes ----
+  function sayYes() {
+    no.style.opacity = "0";
+    no.style.pointerEvents = "none";
+    $("t-tries").textContent = dodges === 0
+      ? "0. מחמיא 😌"
+      : `${dodges}. נרשם, נסלח 😌`;
+    $("attempts-note").textContent = "האתר הזה נבנה רק בשבילך. כן, באמת 🙈";
+    show("s-yes");
+    hearts();
+  }
+  yes.addEventListener("click", sayYes);
+
+  function hearts() {
+    const items = ["⭐", "✨", "💖", "🎉", "🌟", "💕"];
+    for (let i = 0; i < 40; i++) {
+      const el = document.createElement("div");
+      el.className = "heart";
+      el.textContent = items[i % items.length];
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.fontSize = 18 + Math.random() * 22 + "px";
+      el.style.animationDuration = 2.5 + Math.random() * 2.5 + "s";
+      el.style.animationDelay = Math.random() * 1.2 + "s";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 6500);
+    }
+  }
+</script>
+</body>
+</html>
